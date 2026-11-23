@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Streak — Research Notebook (IS218 Creative Project)</title>
+<style>
+  :root{
+    --ink:#1c2230; --muted:#5a6679; --line:#e3e7ef; --bg:#fbfcfe;
+    --accent:#2f6df0; --accent2:#0f9d7a; --warn:#b26a00; --card:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.6;}
+  .wrap{max-width:860px;margin:0 auto;padding:0 22px;}
+  header{background:linear-gradient(135deg,#17213b,#2a3a63);color:#fff;padding:54px 0 40px;}
+  header .wrap{max-width:860px;}
+  .eyebrow{text-transform:uppercase;letter-spacing:3px;font-size:12px;color:#9fb4e8;font-weight:700;}
+  h1{font-size:clamp(30px,6vw,46px);margin:8px 0 10px;line-height:1.1;}
+  header p{color:#cdd8f0;font-size:17px;margin:0;max-width:640px;}
+  .badge{display:inline-block;margin-top:18px;font-size:12.5px;background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.25);padding:6px 12px;border-radius:20px;color:#eaf0ff;}
+  nav{position:sticky;top:0;background:rgba(251,252,254,0.95);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);z-index:5;}
+  nav .wrap{display:flex;gap:18px;flex-wrap:wrap;padding:12px 22px;font-size:14px;}
+  nav a{color:var(--muted);text-decoration:none;font-weight:600;}
+  nav a:hover{color:var(--accent);}
+  section{padding:34px 0;border-bottom:1px solid var(--line);}
+  h2{font-size:24px;margin:0 0 6px;}
+  .lead{color:var(--muted);margin-top:0;}
+  .num{color:var(--accent);font-weight:800;margin-right:8px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:620px){.grid{grid-template-columns:1fr;}}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;margin-right:6px;}
+  .fact{background:#e8f1ff;color:#1d4ed8;}
+  .interp{background:#eafaf2;color:#0f7a56;}
+  .assume{background:#fff3e0;color:#9a5b00;}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14.5px;}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#f2f5fb;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);}
+  .pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;}
+  .planned{background:#fff3e0;color:#9a5b00;}
+  .attempted{background:#e8f1ff;color:#1d4ed8;}
+  .observed{background:#eafaf2;color:#0f7a56;}
+  .src{font-size:14px;margin:10px 0;padding-left:14px;border-left:3px solid var(--accent);}
+  .src a{color:var(--accent);text-decoration:none;}
+  .src a:hover{text-decoration:underline;}
+  .src .meta{color:var(--muted);font-size:12.5px;}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#f4f6fb;
+    padding:14px;border-radius:8px;overflow-x:auto;white-space:pre;color:#2a3550;}
+  .note{background:#fffdf5;border:1px solid #f0e2bf;border-radius:10px;padding:14px 16px;font-size:14.5px;}
+  footer{padding:30px 0 60px;color:var(--muted);font-size:13.5px;}
+  footer a{color:var(--accent);}
+  .chosen{outline:2px solid var(--accent2);}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">IS218 · Creative Project · Research Notebook</div>
+    <h1>Streak</h1>
+    <p>Turning a one-round browser game into a trustworthy, account-based web app — and asking whether a simple adaptive opponent makes it more fun without feeling unfair.</p>
+    <div class="badge">Research &amp; planning · Reviewed Nov 23, 2026 · by Nandish Desai</div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#question">Question</a>
+  <a href="#approaches">Approaches</a>
+  <a href="#evidence">Facts vs. opinion</a>
+  <a href="#sources">Sources</a>
+  <a href="#ai">AI assistance</a>
+  <a href="#checks">Checks</a>
+  <a href="#decision">Decision</a>
+</div></nav>
+
+<div class="wrap">
+
+<section id="question">
+  <h2><span class="num">01</span>The question &amp; who it's for</h2>
+  <p class="lead">What am I actually researching, and for whom.</p>
+  <div class="card">
+    <strong>Research question.</strong> How do I turn my existing single-round Rock-Paper-Scissors game into a small, trustworthy web app with accounts and saved history — and can a simple adaptive opponent make repeated play more engaging without feeling unfair?
+  </div>
+  <div class="card">
+    <strong>Audience.</strong> NJIT students and casual players who want a quick two-minute brain break and like watching their stats and streaks improve. My primary reader is a classmate who plays a few rounds between classes and wants to see whether they're getting better over time.
+  </div>
+</section>
+
+<section id="approaches">
+  <h2><span class="num">02</span>Approaches I compared</h2>
+  <p class="lead">For each decision I looked at realistic options and picked one, with reasons.</p>
+
+  <table>
+    <tr><th>Decision</th><th>Options considered</th><th>Choice &amp; why</th></tr>
+    <tr>
+      <td><strong>Accounts</strong></td>
+      <td>Server sessions + hashed passwords · Flask-Login · third-party OAuth</td>
+      <td>Sessions + hashed passwords — simplest way to actually learn the security concepts; can add Flask-Login later.</td>
+    </tr>
+    <tr>
+      <td><strong>Storage</strong></td>
+      <td>SQLite · PostgreSQL · plain JSON file</td>
+      <td>SQLite — one file, zero setup, real queries. Postgres is overkill here; a JSON file isn't safe for concurrent writes.</td>
+    </tr>
+    <tr>
+      <td><strong>Opponent</strong></td>
+      <td>Pure random · adaptive (frequency / short-memory Markov)</td>
+      <td>Ship random first (fair, provable), then add a <em>capped</em> adaptive rival as the creative experiment.</td>
+    </tr>
+  </table>
+</section>
+
+<section id="evidence">
+  <h2><span class="num">03</span>Facts, interpretations &amp; assumptions</h2>
+  <p class="lead">Keeping these separate so a reader can tell what's proven from what's a guess.</p>
+  <div class="card">
+    <p><span class="tag fact">FACT</span> Published research reports that AI using Markov models of a human's past moves can win iterated Rock-Paper-Scissors against a large majority of human opponents (see Sources).</p>
+    <p><span class="tag interp">INTERPRETATION</span> That suggests a lightweight, short-memory version is strong enough to feel "smart" in my game — but the paper used long sessions (300 rounds), so casual players may show weaker patterns.</p>
+    <p><span class="tag assume">ASSUMPTION</span> Players will enjoy an opponent that adapts <em>a little</em> more than a purely random one — unverified until I playtest and collect peer feedback. I plan to cap adaptation and aim for a ~45–55% player win band.</p>
+  </div>
+</section>
+
+<section id="sources">
+  <h2><span class="num">04</span>Sources <span style="font-size:14px;color:var(--muted);font-weight:400;">(with dates checked)</span></h2>
+
+  <div class="src">
+    <a href="https://www.nature.com/articles/s41598-020-70544-7">Wang et al. (2020), "Multi-AI competing and winning against humans in iterated Rock-Paper-Scissors game," <em>Scientific Reports</em>.</a>
+    <div class="meta">Checked Nov 23, 2026. Evidence that Markov-model AI can beat &gt;95% of human opponents over long play. Basis for my adaptive-opponent experiment.</div>
+  </div>
+  <div class="src">
+    <a href="https://demonstrations.wolfram.com/RockPaperScissorsWithAIPlayer/">Wolfram Demonstrations Project — "Rock, Paper, Scissors with AI Player."</a>
+    <div class="meta">Checked Nov 23, 2026. Shows a predict-from-history approach (matching longest past sequences) — a concrete, simpler model to imitate.</div>
+  </div>
+  <div class="src">
+    <a href="https://flask.palletsprojects.com/">Flask documentation (Pallets Projects).</a>
+    <div class="meta">Reference for routing, sessions, and templates. <strong>Status: to re-verify live</strong> before I cite specific APIs.</div>
+  </div>
+  <div class="src">
+    <a href="https://werkzeug.palletsprojects.com/">Werkzeug security utilities (<span class="mono" style="padding:1px 5px;">generate_password_hash</span> / <span class="mono" style="padding:1px 5px;">check_password_hash</span>).</a>
+    <div class="meta"><strong>Status: to verify.</strong> I could not open this page during research; I will confirm the exact module and function names before relying on them for password hashing.</div>
+  </div>
+</section>
+
+<section id="ai">
+  <h2><span class="num">05</span>AI assistance (and how I verify it)</h2>
+  <div class="note">
+    I used an AI assistant (Claude) to help plan this project, compare approaches, and draft this notebook. I treat its claims as leads, not facts: the Markov/Rock-Paper-Scissors evidence above is backed by a peer-reviewed source I opened myself, and I have flagged the Werkzeug reference as "to verify" because I have not yet confirmed it from the official docs. Anything the AI suggested for code, I will review and be able to explain in my own words.
+  </div>
+</section>
+
+<section id="checks">
+  <h2><span class="num">06</span>Checks — planned, attempted, observed</h2>
+  <p class="lead">Honest labels. Most of this app isn't built yet.</p>
+  <table>
+    <tr><th>Check</th><th>Status</th></tr>
+    <tr><td>Game rules (<span class="mono" style="padding:1px 5px;">determine_winner</span>) — 9 unit cases</td><td><span class="pill observed">OBSERVED</span> (from RPS-001, passing)</td></tr>
+    <tr><td>Browser round plays end-to-end</td><td><span class="pill observed">OBSERVED</span> (from RPS-001)</td></tr>
+    <tr><td>Register / login / logout flow</td><td><span class="pill planned">PLANNED</span></td></tr>
+    <tr><td>Each round saves to the player's account</td><td><span class="pill planned">PLANNED</span></td></tr>
+    <tr><td>Dashboard shows correct totals &amp; streak</td><td><span class="pill planned">PLANNED</span></td></tr>
+    <tr><td>Adaptive opponent stays in a fun win band</td><td><span class="pill planned">PLANNED</span> (needs playtesting)</td></tr>
+  </table>
+</section>
+
+<section id="decision">
+  <h2><span class="num">07</span>What the research decided</h2>
+  <div class="card chosen">
+    <strong>Chosen concept: "Streak"</strong> — Rock-Paper-Scissors upgraded with accounts, saved rounds, and a stats dashboard. It reuses a working prototype (lowest risk), the win/lose/tie result is a natural saved record, and it leaves room for one real experiment: the adaptive rival.
+  </div>
+  <div class="mono">The promised flow:
+register / log in
+      → play a round
+            → round saved to my account
+                  → dashboard (wins / losses / ties / streak)
+                        → manage account (name, password, log out)</div>
+  <p style="margin-top:16px;">Full plan, user stories, architecture, and testing strategy live in the GitHub repository. This research notebook is the "why"; the repo is the "what" and "how."</p>
+</section>
+
+<footer class="">
+  IS218 · Building Web Applications (Fall 2026) · Research &amp; planning — evidence before implementation.<br>
+  Repository: <a href="#">add your repo link</a> · Career research site (Portfolio Plan): <a href="#">add later</a> · Reviewed Nov 23, 2026.
+</footer>
+
+</div>
+</body>
+</html>
