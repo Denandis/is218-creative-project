@@ -190,8 +190,25 @@ So the adaptive design works *when the player is predictable*, exactly as predic
 
 ---
 
+## Improve and Hand Off (Review 4)
+
+**Hand-off — anyone can run it.** Full setup steps are in the [README](README.md): clone, make a virtualenv, `pip install -r requirements.txt`, `python app.py`, open `localhost:5000`. Tests: `pytest -q` (7 passing). Experiment: `python experiment.py`.
+
+**Automated checks (CI).** GitHub Actions (`.github/workflows/tests.yml`) runs the 7 tests on every push, so the checks aren't "trust me" — the **Actions** tab shows green when they pass.
+
+**Peer review — reviewer runs the full flow, no coaching.** The reviewer signs up, plays and **saves** a result, **signs out**, **signs back in**, and confirms the **same result is in their private history**, then tries an **account update**.
+> _Fill in after a real classmate reviews (link their GitHub issue):_ "My reviewer **[name]** signed back in and **[what happened]**. I fixed **[the fix]**. They tried again and **[result]**." → issue **#\_\_**.
+
+**Design-pattern choice.** The opponent uses a small Strategy-style split — `random_move` vs `adaptive_move`, selected by difficulty in `computer_move`. For three difficulty levels this stays clean and testable; a single if/else would also work, and I'd collapse to it if it never grew — so it's a deliberately small pattern, not one for show.
+
+**What AI helped with.** I used an AI assistant to help plan the SPEC, scaffold the Flask app, and write the tests. I reviewed the code, ran it, and can explain each part myself: the routes, hashed passwords (Werkzeug), per-user isolation (`WHERE user_id = me`), the idempotency token, and the adaptive opponent.
+
+**How I checked it.** 7 automated tests (locally **and** in CI) + the measured experiment (adaptive **45.7%** vs random **30.7%** on patterned play). **Still planned:** manual keyboard + phone checks, and deploying live.
+
+---
+
 ## Project record — Changed / Checked / Next
 
-- **Changed (Integrated Build):** Built the Streak app — accounts (register / login / logout, hashed passwords), play vs the adaptive rival, per-account saved history + dashboard, and display-name / password updates. Ran the four required checks and the win-rate experiment. (The SPEC update before this added server-protection, the pattern comparison, small stories, and the check/measurement plans; the first revision made isolation the first slice and the experiment measurable.)
-- **Checked (observed):** 6 automated tests pass — RPS rules, wrong password rejected, second-user isolation, missing/expired session redirects to login, repeated save is idempotent, and account updates. The adaptive-vs-random experiment ran: adaptive **45.7%** vs random **30.7%** on patterned play, about equal on random play. **Still planned:** the keyboard and phone checks (manual), and a real classmate review.
-- **Next:** Do the keyboard + phone checks and record them; get a classmate to review and log feedback as a GitHub issue; deploy the app to a host so it's live.
+- **Changed (Improve & Hand Off):** Added a **README** with setup steps anyone can follow, **GitHub Actions CI** that runs the tests on every push, and an Improve-and-Hand-Off write-up (design-pattern choice, what AI helped with, how I checked it). Expanded the app to multi-page (landing, phone signup/login, hub, RPS easy/medium/hard, history, account, bonus Tic-Tac-Toe). (Before: built the core app + ran the four required checks and the experiment.)
+- **Checked (observed):** 7 automated tests pass locally and in CI — RPS rules, wrong password, second-user isolation, missing/expired session → login, idempotent save, and account updates. Experiment ran: adaptive **45.7%** vs random **30.7%** on patterned play. **Still planned:** manual keyboard + phone checks, the live peer review (reviewer runs the full flow), and deploying live.
+- **Next:** Have a classmate run the full sign-in → save → sign-out → sign-back-in → find-result flow with no coaching; fix the one problem they hit and have them retry; link the issue. Then deploy to a live URL.
