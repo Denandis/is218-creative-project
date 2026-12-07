@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Tic-Tac-Toe · Streak{% endblock %}
+{% block content %}
+<h1>Tic-Tac-Toe</h1>
+<p class="sub">You're <strong style="color:var(--cyan);">X</strong>, the computer is <strong style="color:var(--pink);">O</strong>. Pick a difficulty and tap a square.</p>
+
+<div class="diff" id="diff">
+  <a href="#" data-d="easy">Easy</a>
+  <a href="#" data-d="medium" class="on">Medium</a>
+  <a href="#" data-d="hard">Hard</a>
+</div>
+
+<div class="card">
+  <div class="ttt-status" id="status">Your turn</div>
+  <div class="board" id="board"></div>
+  <div class="ttt-score" id="score"><span>Wins: 0</span><span>Losses: 0</span><span>Draws: 0</span></div>
+  <div style="text-align:center;margin-top:16px;"><button class="btn" id="reset">New round</button></div>
+</div>
+<p style="margin-top:16px;"><a class="btn alt" href="{{ url_for('hub') }}">← Back to hub</a></p>
+
+<script>
+(function(){
+  var board = ["","","","","","","","",""];
+  var over = false, diff = "medium";
+  var wins=0, losses=0, draws=0;
+  var boardEl = document.getElementById("board");
+  var statusEl = document.getElementById("status");
+  var scoreEl = document.getElementById("score");
+
+  var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function winner(b){
+    for(var i=0;i<LINES.length;i++){var l=LINES[i];
+      if(b[l[0]] && b[l[0]]===b[l[1]] && b[l[0]]===b[l[2]]) return b[l[0]];}
+    return b.indexOf("")===-1 ? "tie" : null;
+  }
+  function minimax(b, player){
+    var w = winner(b);
+    if(w==="O") return {score:1};
+    if(w==="X") return {score:-1};
+    if(w==="tie") return {score:0};
+    var best = null;
+    for(var i=0;i<9;i++){
+      if(!b[i]){
+        var nb=b.slice(); nb[i]=player;
+        var r=minimax(nb, player==="O"?"X":"O");
+        var cand={idx:i, score:r.score};
+        if(best===null ||
+           (player==="O" && cand.score>best.score) ||
+           (player==="X" && cand.score<best.score)) best=cand;
+      }
+    }
+    return best;
+  }
+  function aiMove(){
+    var empty=[]; for(var i=0;i<9;i++) if(!board[i]) empty.push(i);
+    if(empty.length===0) return;
+    var idx;
+    if(diff==="easy") idx=empty[Math.floor(Math.random()*empty.length)];
+    else if(diff==="hard") idx=minimax(board,"O").idx;
+    else idx = Math.random()<0.5 ? minimax(board,"O").idx : empty[Math.floor(Math.random()*empty.length)];
+    board[idx]="O"; render(); checkEnd();
+  }
+  function checkEnd(){
+    var w=winner(board);
+    if(w==="X"){ over=true; wins++; statusEl.textContent="You win! 🎉"; }
+    else if(w==="O"){ over=true; losses++; statusEl.textContent="Computer wins."; }
+    else if(w==="tie"){ over=true; draws++; statusEl.textContent="Draw."; }
+    scoreEl.innerHTML="<span>Wins: "+wins+"</span><span>Losses: "+losses+"</span><span>Draws: "+draws+"</span>";
+  }
+  function render(){
+    boardEl.innerHTML="";
+    for(var i=0;i<9;i++){
+      var c=document.createElement("div");
+      c.className="cell"+(board[i]==="X"?" x":board[i]==="O"?" o":"");
+      c.textContent=board[i];
+      (function(i){ c.addEventListener("click", function(){ play(i); }); })(i);
+      boardEl.appendChild(c);
+    }
+  }
+  function play(i){
+    if(over || board[i]) return;
+    board[i]="X"; render(); checkEnd();
+    if(!over){ statusEl.textContent="Computer thinking…"; setTimeout(aiMove, 250); }
+  }
+  function reset(){ board=["","","","","","","","",""]; over=false; statusEl.textContent="Your turn"; render(); }
+  document.getElementById("reset").addEventListener("click", reset);
+  document.getElementById("diff").addEventListener("click", function(e){
+    if(e.target.dataset.d){ e.preventDefault(); diff=e.target.dataset.d;
+      var links=this.querySelectorAll("a"); for(var k=0;k<links.length;k++) links[k].classList.remove("on");
+      e.target.classList.add("on"); reset(); }
+  });
+  render();
+})();
+</script>
+{% endblock %}

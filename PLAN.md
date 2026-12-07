@@ -163,8 +163,35 @@ Then, in order:
 
 ---
 
+## Integrated Build (Review 3 — what's actually built)
+
+The Streak app is built and runs: **register / log in → play a round (vs the adaptive rival) → the round is saved to my account → a private dashboard shows my stats, win streak, and history (only my own) → update my display name or password → log out.** Passwords are hashed; private pages require a session.
+
+**The four checks this review asks for — all run, here's what happened:**
+
+| Check | What I did | What happened |
+|---|---|---|
+| Wrong password | Logged in with the wrong password | Rejected ("Wrong username or password"); no access to the dashboard. ✅ |
+| A second user's access | alice played a round, then bob logged in | bob's dashboard shows none of alice's rounds — each account sees only its own. ✅ |
+| Expired / missing session | Opened `/dashboard` with no valid session | Redirected to the login page. ✅ |
+| Repeated save of the same result | Submitted the same play twice (same token) | Only one round saved — a per-play token makes the save idempotent. ✅ |
+
+All four are covered by automated tests in `tests/test_streak.py` (6 tests, passing).
+
+**AI/design experiment — the outcome.** I played one fixed list of 300 player moves against both opponents and measured the computer's win rate (`experiment.py`):
+- On a **patterned** (predictable) player: random opponent **30.7%**, adaptive **45.7%** — the adaptive rival is clearly stronger.
+- On a **truly random** player: both about a third (**~31–35%**) — adaptation can't beat randomness.
+
+So the adaptive design works *when the player is predictable*, exactly as predicted — and it stays fair against random play.
+
+**How I present it:** a multi-page neon arcade app — a landing page (game name + description) with sign up (phone + password) / log in, then a hub leading to Rock-Paper-Scissors with **Easy / Medium / Hard** (difficulty sets how adaptive the rival is: easy = random, hard = always predicts you), a private history page, account settings, and a bonus client-side **Tic-Tac-Toe** mini-game (Hard = unbeatable minimax).
+
+**How to run it:** `pip install -r requirements.txt`, then `python app.py`, open `http://localhost:5000`. Tests: `pytest -q`. Experiment: `python experiment.py`.
+
+---
+
 ## Project record — Changed / Checked / Next
 
-- **Changed (SPEC update):** Added a clear **server-protection** plan (hashed passwords, login-required sessions, server-side validation, per-user data isolation, no real PII), a **Strategy-pattern-vs-simpler-if/else** comparison, three **small sliceable user stories**, and a plan for a **keyboard check, a phone check, privacy, and one measurement** (adaptive-vs-random win rate via a pytest script). (Earlier revision: first slice proves account isolation; adaptive experiment made measurable. Original: chose Concept A, defined the account→play→save→dashboard→account flow, named the stack, wrote the user stories, sketched the architecture, published the research site.)
-- **Checked:** RPS-001 game logic + tests — **observed** passing (carried over). Account-isolation, auth, saving, dashboard, keyboard, and phone checks — **planned**. The adaptive-vs-random win-rate measurement — **planned** (method and expected result defined). *(Tests stay marked planned until I run them.)*
-- **Next:** Ask a real classmate to review this SPEC, link their feedback as a GitHub issue, and record what I revised; then build the first slice (accounts + per-user rounds) with the account-isolation test, and run the win-rate measurement.
+- **Changed (Integrated Build):** Built the Streak app — accounts (register / login / logout, hashed passwords), play vs the adaptive rival, per-account saved history + dashboard, and display-name / password updates. Ran the four required checks and the win-rate experiment. (The SPEC update before this added server-protection, the pattern comparison, small stories, and the check/measurement plans; the first revision made isolation the first slice and the experiment measurable.)
+- **Checked (observed):** 6 automated tests pass — RPS rules, wrong password rejected, second-user isolation, missing/expired session redirects to login, repeated save is idempotent, and account updates. The adaptive-vs-random experiment ran: adaptive **45.7%** vs random **30.7%** on patterned play, about equal on random play. **Still planned:** the keyboard and phone checks (manual), and a real classmate review.
+- **Next:** Do the keyboard + phone checks and record them; get a classmate to review and log feedback as a GitHub issue; deploy the app to a host so it's live.

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Streak — beat the rival{% endblock %}
+{% block content %}
+<div class="hero">
+  <div class="logo">Streak ⚡</div>
+  <p>A quick reflex game of Rock-Paper-Scissors against a rival that <strong>learns your habits</strong>. Pick a difficulty, build your win streak, and track your history — plus a bonus Tic-Tac-Toe to switch it up.</p>
+  <div class="cta">
+    <a class="btn" href="{{ url_for('signup') }}">Sign up</a>
+    <a class="btn alt" href="{{ url_for('login') }}">Log in</a>
+  </div>
+</div>
+
+<div class="hub-grid" style="margin-top:38px;">
+  <div class="gamecard" style="cursor:default;">
+    <div class="ico">✊✋✌️</div>
+    <h3>Rock · Paper · Scissors</h3>
+    <p>Easy, Medium, or Hard. On Hard the rival predicts your next move.</p>
+  </div>
+  <div class="gamecard" style="cursor:default;">
+    <div class="ico">⭕❌</div>
+    <h3>Tic-Tac-Toe</h3>
+    <p>A bonus mini-game. Hard mode is unbeatable — can you force a draw?</p>
+  </div>
+</div>
+{% endblock %}

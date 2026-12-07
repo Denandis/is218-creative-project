@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Rock Paper Scissors · Streak{% endblock %}
+{% block content %}
+<h1>Rock · Paper · Scissors</h1>
+<p class="sub">You're playing on <strong style="color:var(--cyan);">{{ difficulty|capitalize }}</strong>. Pick a move.</p>
+
+<div class="diff">
+  <a href="{{ url_for('rps', diff='easy') }}"   class="{{ 'on' if difficulty=='easy' else '' }}">Easy</a>
+  <a href="{{ url_for('rps', diff='medium') }}" class="{{ 'on' if difficulty=='medium' else '' }}">Medium</a>
+  <a href="{{ url_for('rps', diff='hard') }}"   class="{{ 'on' if difficulty=='hard' else '' }}">Hard</a>
+</div>
+
+<div class="card">
+  <form method="post" action="{{ url_for('play') }}" class="play">
+    <input type="hidden" name="token" value="{{ token }}">
+    <button name="move" value="rock"><span class="emoji">✊</span>Rock</button>
+    <button name="move" value="paper"><span class="emoji">✋</span>Paper</button>
+    <button name="move" value="scissors"><span class="emoji">✌️</span>Scissors</button>
+  </form>
+
+  {% if last %}
+  <div class="result {{ last.outcome }}">
+    <div class="big">{% if last.outcome=='win' %}You win!{% elif last.outcome=='lose' %}Rival wins{% else %}Tie{% endif %}</div>
+    <div class="vs">You played <strong>{{ last.player|capitalize }}</strong> · rival played <strong>{{ last.computer|capitalize }}</strong></div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="stats" style="margin-top:22px;">
+  <div class="stat"><div class="n">{{ stats.total }}</div><div class="l">Games</div></div>
+  <div class="stat"><div class="n cyan">{{ stats.win_rate }}%</div><div class="l">Win rate</div></div>
+  <div class="stat"><div class="n pink">{{ stats.streak }}🔥</div><div class="l">Streak</div></div>
+  <div class="stat"><div class="n">{{ stats.wins }}–{{ stats.losses }}–{{ stats.ties }}</div><div class="l">W – L – T</div></div>
+</div>
+<p><a class="btn alt" href="{{ url_for('history') }}">Full history →</a> &nbsp; <a class="btn alt" href="{{ url_for('hub') }}">← Hub</a></p>
+{% endblock %}

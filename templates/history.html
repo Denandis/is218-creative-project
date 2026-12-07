@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}History · Streak{% endblock %}
+{% block content %}
+<h1>Your history</h1>
+<p class="sub">Only you can see these games.</p>
+
+<div class="stats">
+  <div class="stat"><div class="n">{{ stats.total }}</div><div class="l">Games</div></div>
+  <div class="stat"><div class="n cyan">{{ stats.win_rate }}%</div><div class="l">Win rate</div></div>
+  <div class="stat"><div class="n pink">{{ stats.streak }}🔥</div><div class="l">Streak</div></div>
+  <div class="stat"><div class="n">{{ stats.wins }}–{{ stats.losses }}–{{ stats.ties }}</div><div class="l">W – L – T</div></div>
+</div>
+
+<div class="card" style="padding:6px 8px;">
+  {% if rounds %}
+  <table class="hist">
+    <tr><th>You</th><th>Rival</th><th>Result</th><th>Mode</th><th>When</th></tr>
+    {% for r in rounds %}
+    <tr>
+      <td>{{ r.player_move|capitalize }}</td>
+      <td>{{ r.computer_move|capitalize }}</td>
+      <td><span class="pill {{ r.outcome }}">{{ 'Win' if r.outcome=='win' else ('Loss' if r.outcome=='lose' else 'Tie') }}</span></td>
+      <td><span class="pill diff">{{ r.difficulty|capitalize }}</span></td>
+      <td style="color:var(--muted);">{{ r.created_at }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="empty">No games yet. <a href="{{ url_for('rps') }}" style="color:var(--cyan);">Play your first round →</a></div>
+  {% endif %}
+</div>
+<p style="margin-top:16px;"><a class="btn alt" href="{{ url_for('hub') }}">← Back to hub</a></p>
+{% endblock %}

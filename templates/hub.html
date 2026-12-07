@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Hub · Streak{% endblock %}
+{% block content %}
+<h1>Hey, {{ user.display_name }} ⚡</h1>
+<p class="sub">Pick a game.</p>
+
+<div class="stats">
+  <div class="stat"><div class="n">{{ stats.total }}</div><div class="l">RPS games</div></div>
+  <div class="stat"><div class="n cyan">{{ stats.win_rate }}%</div><div class="l">Win rate</div></div>
+  <div class="stat"><div class="n pink">{{ stats.streak }}🔥</div><div class="l">Win streak</div></div>
+  <div class="stat"><div class="n">{{ stats.wins }}–{{ stats.losses }}–{{ stats.ties }}</div><div class="l">W – L – T</div></div>
+</div>
+
+<div class="hub-grid">
+  <a class="gamecard" href="{{ url_for('rps') }}">
+    <div class="ico">✊✋✌️</div>
+    <h3>Rock · Paper · Scissors</h3>
+    <p>Beat the rival. Choose Easy, Medium, or Hard.</p>
+  </a>
+  <a class="gamecard" href="{{ url_for('ttt') }}">
+    <div class="ico">⭕❌</div>
+    <h3>Tic-Tac-Toe</h3>
+    <p>Bonus mini-game. Hard mode is unbeatable.</p>
+  </a>
+</div>
+
+<p style="margin-top:18px;"><a class="btn alt" href="{{ url_for('history') }}">View my history →</a></p>
+{% endblock %}

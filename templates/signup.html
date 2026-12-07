@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sign up · Streak{% endblock %}
+{% block content %}
+<div class="center">
+  <h1>Create your account</h1>
+  <p class="sub">Sign up with a phone number. Your games are saved to you — only you can see them.</p>
+  <div class="card">
+    {% if errors %}<div class="errbox"><ul style="margin:0;padding-left:18px;">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+    <form method="post">
+      <label>Phone number <span style="color:var(--muted);">(practice data is fine)</span></label>
+      <input name="phone" value="{{ phone }}" placeholder="e.g. 555-0100" autofocus>
+      <label>Display name <span style="color:var(--muted);">(optional)</span></label>
+      <input name="display_name" value="{{ display_name }}" placeholder="e.g. Nandish">
+      <label>Password <span style="color:var(--muted);">(8+ characters)</span></label>
+      <input name="password" type="password">
+      <div style="margin-top:20px;"><button class="btn" type="submit" style="width:100%;">Sign up &amp; play</button></div>
+    </form>
+  </div>
+  <p class="swap">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}

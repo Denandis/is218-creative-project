@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Account · Streak{% endblock %}
+{% block content %}
+<h1>Account</h1>
+<p class="sub">Update how you show up and change your password.</p>
+
+<div class="card center" style="margin-top:0;">
+  {% if msg %}<div class="okbox">{{ msg }}</div>{% endif %}
+  {% if errors %}<div class="errbox"><ul style="margin:0;padding-left:18px;">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+  <form method="post">
+    <label>Display name</label>
+    <input name="display_name" value="{{ user.display_name }}">
+    <label>New password <span style="color:var(--muted);">(leave blank to keep current · 8+ chars)</span></label>
+    <input name="new_password" type="password" placeholder="••••••••">
+    <div style="margin-top:20px;"><button class="btn" type="submit">Save changes</button></div>
+  </form>
+  <p style="color:var(--muted);font-size:13px;margin-top:18px;">
+    Phone: <strong>{{ user.phone }}</strong> · Passwords are stored hashed, never in plain text.
+  </p>
+</div>
+<p style="margin-top:16px;" class="center"><a class="btn alt" href="{{ url_for('hub') }}">← Back to hub</a></p>
+{% endblock %}
