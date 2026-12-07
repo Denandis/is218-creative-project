@@ -53,6 +53,8 @@ Concretely: **register / log in → play a round → the round is saved to my ac
 - **Storage — SQLite vs Postgres vs a JSON file.** Chose SQLite: zero setup, one file, handles users + rounds easily. Postgres is overkill for one small app; a plain JSON file isn't safe for concurrent writes or real queries.
 - **Auth — sessions + hashed passwords vs Flask-Login vs OAuth.** Chose sessions + hashed passwords: simplest way to actually learn the security concepts. I can add Flask-Login later if it helps; third-party OAuth adds setup I don't need yet.
 
+**Server protection (where the data goes + how it's kept safe).** All game data lives in the server-side SQLite file — the browser never holds it. Passwords are stored **hashed** (Werkzeug `generate_password_hash`), never in plaintext. Private pages (play, dashboard, account) require a logged-in **session**; a logged-out request is redirected to login. Every input is **validated on the server** (a valid move only; username/password rules), so the form is never trusted. Every query is scoped to the logged-in user (`WHERE user_id = me`), so one account can never read another's rounds. Logout clears the session, and no real personal information is collected.
+
 ---
 
 ## 4. Five user stories (with acceptance criteria)
@@ -67,6 +69,13 @@ Concretely: **register / log in → play a round → the round is saved to my ac
    - AC: shows totals, win rate, current streak, and my last N rounds, filtered to my account only (a second account, e.g. bob, never appears in alice's dashboard); shows a friendly empty state when I have no games yet.
 5. **Account maintenance.** *As a user, I want to change my display name or password and delete my account so I control my data.*
    - AC: changes require being logged in; a new password is re-hashed; deleting my account also removes my rounds; destructive actions ask for confirmation.
+
+**Small, sliceable stories (an AI assistant reviewed my research and suggested breaking the work into thin slices; I chose the scope — Streak — myself):**
+- As **alice**, after I log in I see only my own past rounds (never bob's).
+- As a user, I can log out and my session ends.
+- As a user, I can change my display name.
+
+Each is small enough to build and test on its own.
 
 ---
 
@@ -98,7 +107,7 @@ Flask app  ──►  routes:  /register  /login  /logout  /play  /dashboard  /a
 
 - **Separate the rules from the web layer.** `determine_winner(player, computer)` stays a pure function (reused from RPS-001) — the routes call it but don't contain the rules. (Single Responsibility.)
 - **Separate persistence from presentation.** Models (User, Round) own the database; routes own request/response; templates own display.
-- **Strategy pattern — where it actually solves a problem.** The computer's move comes from a small interface `choose_move(history)` with two implementations: `RandomStrategy` (fair, default) and `AdaptiveStrategy` (the experiment). This lets me swap behavior without touching the game loop. I will **not** add patterns anywhere they aren't needed — everything else stays plain functions and small modules.
+- **Strategy pattern vs a simpler if/else (compared).** The computer's move comes from a small interface `choose_move(history)` with two implementations: `RandomStrategy` (fair, default) and `AdaptiveStrategy` (the experiment). **The simpler option** is one function with `if adaptive: ... else: ...`. For just two opponents that if/else is honestly fine and shorter. I lean to the Strategy pattern only because the experiment needs to **test each opponent on its own** and I might add a third opponent later; if neither of those holds, I'll collapse it back to the simpler if/else. Everywhere else stays plain functions — no patterns for show.
 
 ---
 
@@ -111,6 +120,10 @@ Flask app  ──►  routes:  /register  /login  /logout  /play  /dashboard  /a
 - **End-to-end (one)** — Playwright drives a real browser: register, play a round, see it on the dashboard, log out.
 - **Boundary / invalid cases** — duplicate username, too-short password, empty/invalid move, playing while logged out.
 - **Local vs CI** — fast unit + integration run locally and in CI; the browser test runs headless in CI (same pattern as RPS-001).
+- **Keyboard check (planned).** I can reach the Rock / Paper / Scissors buttons with the Tab key and play a round by pressing Enter, with a visible focus outline — tested by hand, no mouse.
+- **Phone check (planned).** The page is single-column with tap-sized buttons; I'll open the live app on my phone and play a round.
+- **Privacy (planned).** Passwords hashed (never plaintext); each account sees only its own history (the isolation test); logout ends the session; no real personal info collected.
+- **One useful measure + the tool (planned — I only need to plan it).** Measure the **adaptive opponent's win rate vs the random opponent** on one fixed list of player moves, using a small **pytest / Python script** (a short counting loop). **What I expect to see:** on patterned input the adaptive opponent's win rate is clearly higher than random's; on truly random input they're about the same (~⅓).
 
 ---
 
@@ -152,6 +165,6 @@ Then, in order:
 
 ## Project record — Changed / Checked / Next
 
-- **Changed (revision addressing the review):** Made the first slice *prove account isolation* — two demo accounts (alice, bob) each save a round and only see their own history (now the first build step and the first test). Made the adaptive-opponent experiment *measurable* — the same fixed list of player moves is played against the random and adaptive opponents and compared on one number, win rate. (Earlier: chose Concept A, defined the account→play→save→dashboard→account flow, named the stack, wrote the user stories, sketched the architecture, published a research site.)
-- **Checked:** RPS-001 game logic + tests — **observed** passing (carried over). Account-isolation test, auth, saving, and dashboard tests — **planned** (not written yet). Random-vs-adaptive win-rate comparison — **planned** (measurement method now defined in section 10).
-- **Next:** Build the first slice (accounts + per-user rounds) and write the account-isolation test first; then run the random-vs-adaptive win-rate comparison; get a classmate to review the research site and log feedback as GitHub issues.
+- **Changed (SPEC update):** Added a clear **server-protection** plan (hashed passwords, login-required sessions, server-side validation, per-user data isolation, no real PII), a **Strategy-pattern-vs-simpler-if/else** comparison, three **small sliceable user stories**, and a plan for a **keyboard check, a phone check, privacy, and one measurement** (adaptive-vs-random win rate via a pytest script). (Earlier revision: first slice proves account isolation; adaptive experiment made measurable. Original: chose Concept A, defined the account→play→save→dashboard→account flow, named the stack, wrote the user stories, sketched the architecture, published the research site.)
+- **Checked:** RPS-001 game logic + tests — **observed** passing (carried over). Account-isolation, auth, saving, dashboard, keyboard, and phone checks — **planned**. The adaptive-vs-random win-rate measurement — **planned** (method and expected result defined). *(Tests stay marked planned until I run them.)*
+- **Next:** Ask a real classmate to review this SPEC, link their feedback as a GitHub issue, and record what I revised; then build the first slice (accounts + per-user rounds) with the account-isolation test, and run the win-rate measurement.
