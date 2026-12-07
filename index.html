@@ -107,7 +107,7 @@
     <tr>
       <td><strong>Opponent</strong></td>
       <td>Pure random · adaptive (frequency / short-memory Markov)</td>
-      <td>Ship random first (fair, provable), then add a <em>capped</em> adaptive rival as the creative experiment.</td>
+      <td>Ship random first (fair, provable), then add a <em>capped</em> adaptive rival as the creative experiment — tested by playing the <strong>same move list</strong> against both and comparing <strong>win rate</strong>.</td>
     </tr>
   </table>
 </section>
@@ -119,6 +119,9 @@
     <p><span class="tag fact">FACT</span> Published research reports that AI using Markov models of a human's past moves can win iterated Rock-Paper-Scissors against a large majority of human opponents (see Sources).</p>
     <p><span class="tag interp">INTERPRETATION</span> That suggests a lightweight, short-memory version is strong enough to feel "smart" in my game — but the paper used long sessions (300 rounds), so casual players may show weaker patterns.</p>
     <p><span class="tag assume">ASSUMPTION</span> Players will enjoy an opponent that adapts <em>a little</em> more than a purely random one — unverified until I playtest and collect peer feedback. I plan to cap adaptation and aim for a ~45–55% player win band.</p>
+  </div>
+  <div class="card" style="margin-top:14px;">
+    <p style="margin:0;"><strong>The experiment — how I'll measure it.</strong> I feed <strong>one fixed list of player moves</strong> to both the random opponent and the adaptive opponent and compare a single number: the <strong>computer's win rate</strong>. Same input, only the opponent changes, so the win-rate gap is a fair result. Prediction: the adaptive opponent wins clearly more than random on patterned input, and about the same (~⅓) on truly random input.</p>
   </div>
 </section>
 
@@ -157,10 +160,11 @@
     <tr><th>Check</th><th>Status</th></tr>
     <tr><td>Game rules (<span class="mono" style="padding:1px 5px;">determine_winner</span>) — 9 unit cases</td><td><span class="pill observed">OBSERVED</span> (from RPS-001, passing)</td></tr>
     <tr><td>Browser round plays end-to-end</td><td><span class="pill observed">OBSERVED</span> (from RPS-001)</td></tr>
+    <tr><td><strong>Account isolation</strong> — two accounts (alice, bob) each see only their own history <em>(first slice, first test)</em></td><td><span class="pill planned">PLANNED</span></td></tr>
     <tr><td>Register / login / logout flow</td><td><span class="pill planned">PLANNED</span></td></tr>
     <tr><td>Each round saves to the player's account</td><td><span class="pill planned">PLANNED</span></td></tr>
-    <tr><td>Dashboard shows correct totals &amp; streak</td><td><span class="pill planned">PLANNED</span></td></tr>
-    <tr><td>Adaptive opponent stays in a fun win band</td><td><span class="pill planned">PLANNED</span> (needs playtesting)</td></tr>
+    <tr><td>Dashboard shows correct totals &amp; streak (my data only)</td><td><span class="pill planned">PLANNED</span></td></tr>
+    <tr><td>Adaptive vs random opponent — same move list, compare <strong>win rate</strong></td><td><span class="pill planned">PLANNED</span></td></tr>
   </table>
 </section>
 
@@ -180,7 +184,7 @@ register / log in
 
 <footer class="">
   IS218 · Building Web Applications (Fall 2026) · Research &amp; planning — evidence before implementation.<br>
-  Repository: <a href="#">add your repo link</a> · Career research site (Portfolio Plan): <a href="#">add later</a> · Reviewed Nov 23, 2026.
+  Repository: <a href="https://github.com/denandis/is218-creative-project">github.com/denandis/is218-creative-project</a> · Career research site (Portfolio Plan): <a href="https://denandis.github.io/is218-portfolio/">field guide</a> · Revised Dec 7, 2026.
 </footer>
 
 </div>

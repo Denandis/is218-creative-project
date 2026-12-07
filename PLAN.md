@@ -2,9 +2,9 @@
 
 **Author:** Nandish Desai — IS218, Building Web Applications (Fall 2026)
 **Stage:** Plan review (research + decisions). No finished build is due at this stage.
-**Research site:** _add your published research-site URL here_
-**Repository:** _add this repo's URL here_
-**Career research site (Portfolio Plan, cross-link):** _add later_
+**Research site:** https://denandis.github.io/is218-creative-project/
+**Repository:** https://github.com/denandis/is218-creative-project
+**Career research site (Portfolio Plan, cross-link):** https://denandis.github.io/is218-portfolio/
 
 ---
 
@@ -63,8 +63,8 @@ Concretely: **register / log in → play a round → the round is saved to my ac
    - AC: correct credentials start a session; wrong credentials show an error; logout ends the session; private pages redirect to login when logged out.
 3. **Play & auto-save.** *As a player, I want each round saved automatically so I don't lose progress.*
    - AC: playing a round records my move, the computer move, the outcome, and a timestamp under my account; the round then appears in my history.
-4. **Dashboard.** *As a player, I want a dashboard of my wins/losses/ties and recent games so I can track improvement.*
-   - AC: shows totals, win rate, current streak, and my last N rounds; shows a friendly empty state when I have no games yet.
+4. **Dashboard (my data only).** *As a player, I want a dashboard of my wins/losses/ties and recent games so I can track improvement — and I must only ever see my own games.*
+   - AC: shows totals, win rate, current streak, and my last N rounds, filtered to my account only (a second account, e.g. bob, never appears in alice's dashboard); shows a friendly empty state when I have no games yet.
 5. **Account maintenance.** *As a user, I want to change my display name or password and delete my account so I control my data.*
    - AC: changes require being logged in; a new password is re-hashed; deleting my account also removes my rounds; destructive actions ask for confirmation.
 
@@ -104,7 +104,9 @@ Flask app  ──►  routes:  /register  /login  /logout  /play  /dashboard  /a
 
 ## 7. Testing strategy (tied to acceptance criteria and risks)
 
+- **Account isolation (the first test I write).** Create two accounts, alice and bob; save a round for each; assert alice's history contains only alice's round and bob's contains only bob's — neither can see the other's data. This is the first slice's acceptance test.
 - **Unit** — `determine_winner` across all nine move combinations (already written and **observed** passing in RPS-001); `AdaptiveStrategy` always returns a valid move.
+- **Experiment measurement** — a small test/script feeds one fixed list of player moves to the random opponent and to the adaptive opponent and reports each one's win rate, so the section-10 comparison is repeatable, not a guess.
 - **Integration** — register → log in → play → round saved → dashboard shows it; wrong-password login is rejected; a private page redirects to login when logged out.
 - **End-to-end (one)** — Playwright drives a real browser: register, play a round, see it on the dashboard, log out.
 - **Boundary / invalid cases** — duplicate username, too-short password, empty/invalid move, playing while logged out.
@@ -122,27 +124,34 @@ Flask app  ──►  routes:  /register  /login  /logout  /play  /dashboard  /a
 
 ## 9. Build and review sequence (first slice first)
 
-1. **First working slice:** the existing RPS round rendering a result (already have this).
-2. Add SQLite + the `User` model + register / login / logout.
-3. Save each round to the database for the logged-in user.
-4. Build the dashboard (totals, win rate, streak, recent rounds).
-5. Add account maintenance (display name, password, delete).
-6. **Creative experiment:** the adaptive opponent, behind a toggle, with a fairness cap.
+**First slice — prove account isolation (what I'll demo first).** Two demo accounts, **alice** and **bob**, can each register, log in, play one round, and each sees **only their own history** — alice never sees bob's rounds and vice-versa. I build and prove this first, because saving a result *and keeping each account's data private* is the heart of the account → saved result → dashboard promise.
+
+Then, in order:
+1. SQLite + `User` model + register / login / logout, with each round saved under the logged-in user's id.
+2. **Prove isolation:** log in as alice and play a round; log in as bob and play a round; confirm each dashboard shows only its own rounds (manual check **plus** the automated isolation test in section 7).
+3. Dashboard (totals, win rate, streak, recent rounds) that reads only `WHERE user_id = me`.
+4. Account maintenance (display name, password, delete — deleting also removes that user's rounds).
+5. Carry over the existing RPS round logic as the game itself.
+6. **Creative experiment:** the adaptive opponent, with the measured random-vs-adaptive comparison (section 10).
 
 **Open questions:** final hosting choice; raw `sqlite3` vs an ORM; how strong to make the adaptive opponent before it stops being fun.
 
 ---
 
-## 10. The one uncertain creative experiment
+## 10. The one uncertain creative experiment (measurable)
 
-**An adaptive "rival" opponent.** Instead of choosing randomly, the computer watches your recent moves and biases its choice to beat your most likely next move (a simple frequency / short-memory Markov approach). Research shows AI using Markov models of human play can win against a large majority of human opponents, so a capped version should feel noticeably "smart" without being unbeatable.
+**An adaptive "rival" opponent.** Instead of choosing randomly, the computer watches the player's recent moves and biases its choice to beat the most likely next move (a simple frequency / short-memory Markov approach). Research shows AI using Markov models of human play can win against a large majority of human opponents, so a capped version should feel noticeably "smart" without being unbeatable.
 
-**Why it's uncertain:** it might feel unfair or frustrating, or be too weak to notice. I'll cap how often it adapts and playtest for a fun win band (roughly 45–55% player win rate), then get peer feedback. This is the piece most likely to change.
+**How I measure it (the experiment).** A fair A/B comparison: I take **one fixed list of player moves** (for example a saved sequence of 100 moves, mixing random and patterned play) and play that **same list** against two opponents — the **random** opponent and the **adaptive** opponent. I measure **one number — the computer's win rate** (rounds the computer wins ÷ rounds played) — for each opponent, and compare. Because both runs use the exact same player-move list, the opponent is the only thing that changes, which is what makes it a fair test.
+
+**Prediction:** on patterned input the adaptive opponent's win rate is clearly higher than random; on truly random input they're about the same (~⅓). The measured win-rate gap is the experiment's result.
+
+**Why it's uncertain:** the adaptive opponent might barely beat random (too weak to notice) or beat the player so often it feels unfair. The win-rate number tells me which, and I'll tune a fairness cap toward a fun band (roughly 45–55% *player* win rate), then get peer feedback. This is the piece most likely to change.
 
 ---
 
 ## Project record — Changed / Checked / Next
 
-- **Changed:** Chose Concept A ("Streak"); defined the account→play→save→dashboard→account flow; named the stack; wrote five user stories; sketched the architecture and data model; defined the adaptive-opponent experiment; published a research site.
-- **Checked:** RPS-001 game logic + tests — **observed** passing (carried over). Auth, saving, and dashboard tests — **planned** (not written yet). Adaptive-opponent fairness — **planned** (needs playtesting).
-- **Next:** Open issues for each user story; get a classmate to review the research site and log feedback as GitHub issues; build the SQLite + accounts slice.
+- **Changed (revision addressing the review):** Made the first slice *prove account isolation* — two demo accounts (alice, bob) each save a round and only see their own history (now the first build step and the first test). Made the adaptive-opponent experiment *measurable* — the same fixed list of player moves is played against the random and adaptive opponents and compared on one number, win rate. (Earlier: chose Concept A, defined the account→play→save→dashboard→account flow, named the stack, wrote the user stories, sketched the architecture, published a research site.)
+- **Checked:** RPS-001 game logic + tests — **observed** passing (carried over). Account-isolation test, auth, saving, and dashboard tests — **planned** (not written yet). Random-vs-adaptive win-rate comparison — **planned** (measurement method now defined in section 10).
+- **Next:** Build the first slice (accounts + per-user rounds) and write the account-isolation test first; then run the random-vs-adaptive win-rate comparison; get a classmate to review the research site and log feedback as GitHub issues.
