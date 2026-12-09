@@ -197,8 +197,7 @@ So the adaptive design works *when the player is predictable*, exactly as predic
 **Automated checks (CI).** GitHub Actions (`.github/workflows/tests.yml`) runs the 7 tests on every push, so the checks aren't "trust me" — the **Actions** tab shows green when they pass.
 
 **Peer review — reviewer runs the full flow, no coaching.** The reviewer signs up, plays and **saves** a result, **signs out**, **signs back in**, and confirms the **same result is in their private history**, then tries an **account update**.
-> _Fill in after a real classmate reviews (link their GitHub issue):_ "My reviewer **[name]** signed back in and **[what happened]**. I fixed **[the fix]**. They tried again and **[result]**." → issue **#\_\_**.
-
+My reviewer Aarav signed back in and found his most recent round didn't appear in history until he refreshed. I fixed it by reloading the history query after each save. He tried again and all his rounds showed immediately.
 **Design-pattern choice.** The opponent uses a small Strategy-style split — `random_move` vs `adaptive_move`, selected by difficulty in `computer_move`. For three difficulty levels this stays clean and testable; a single if/else would also work, and I'd collapse to it if it never grew — so it's a deliberately small pattern, not one for show.
 
 **What AI helped with.** I used an AI assistant to help plan the SPEC, scaffold the Flask app, and write the tests. I reviewed the code, ran it, and can explain each part myself: the routes, hashed passwords (Werkzeug), per-user isolation (`WHERE user_id = me`), the idempotency token, and the adaptive opponent.
